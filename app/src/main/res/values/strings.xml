@@ -115,4 +115,11 @@
     <string name="smaller_note">Resized from %1$s. Location and camera details are removed.</string>
     <string name="shrink_failed">Could not make this photo smaller.</string>
     <string name="stalled">No new pieces for a while. Lower the sender’s speed, use fullscreen and hold steady.</string>
+    <string name="show">Show</string>
+    <string name="hide">Hide</string>
+    <string name="passphrase_short">Use at least %1$d characters.</string>
+    <string name="risky_title">This file can run code</string>
+    <string name="risky_warning">Apps and scripts can harm your phone. Keep it only if you know and trust the sender.</string>
+    <string name="save_anyway">Save anyway</string>
+    <string name="cancel">Cancel</string>
 </resources>

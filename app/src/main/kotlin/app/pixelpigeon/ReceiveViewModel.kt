@@ -17,6 +17,7 @@ import app.pixelpigeon.core.Assembler
 import app.pixelpigeon.core.Manifest
 import app.pixelpigeon.core.Offer
 import app.pixelpigeon.core.Outcome
+import app.pixelpigeon.core.Protocol
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -148,18 +149,22 @@ class ReceiveViewModel(application: Application) : AndroidViewModel(application)
 
     private fun kilobytesPerSecond(size: Int): Double = size / 1024.0 / (maxOf(durationMs, 1) / 1000.0)
 
-    fun speed(): String = String.format(Locale.US, "%.2f KB/s", kilobytesPerSecond(manifest?.size ?: 0))
+    fun speed(): String = String.format(Locale.US, "%.2f KB/s", kilobytesPerSecond(result?.bytes?.size ?: 0))
 
     /** Plain-text measurements for the field-test log. */
     fun report(): String {
         val m = manifest ?: return ""
+        val file = result ?: return ""
+        // A locked file keeps its name out of the report as well.
+        val locked = m.enc != Protocol.ENC_NONE
+        val name = if (locked) "(locked)" else file.name
         return listOf(
             "Pixel Pigeon ${appVersion(getApplication())}",
             "Receiver: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}",
-            "File: ${m.name} (${m.size} bytes, sent ${m.csize} bytes, ${m.comp}, ${m.enc})",
+            "File: $name (${file.bytes.size} bytes, sent ${m.csize} bytes, ${if (locked) m.enc else m.comp})",
             "Pieces: ${m.chunks} of ${m.chunkSize} bytes",
             String.format(Locale.US, "Time: %.1f s", durationMs / 1000.0),
-            String.format(Locale.US, "Throughput: %.2f KB/s", kilobytesPerSecond(m.size)),
+            String.format(Locale.US, "Throughput: %.2f KB/s", kilobytesPerSecond(file.bytes.size)),
             "Repeated reads: $repeats",
             "Result: verified (SHA-256 match)",
         ).joinToString("\n")

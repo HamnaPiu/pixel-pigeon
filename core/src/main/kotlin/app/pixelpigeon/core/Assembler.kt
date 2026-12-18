@@ -146,18 +146,23 @@ class Assembler {
             val piece = pieces[i] ?: return Outcome.Incomplete
             piece.copyInto(data, i * m.chunkSize)
         }
+        var details = Details(m.name, m.mime, m.size, m.sha256, m.comp)
         if (m.enc == Protocol.ENC_AES) {
             if (passphrase == null) return Outcome.NeedsPassphrase
             val salt = m.salt?.let(Base64Url::decode)
             val iv = m.iv?.let(Base64Url::decode)
             if (salt == null || iv == null || iv.isEmpty() || salt.isEmpty()) return corrupt()
-            data = Crypto.decrypt(Crypto.Sealed(salt, iv, data), passphrase) ?: return Outcome.WrongPassphrase
+            val plain = Crypto.decrypt(Crypto.Sealed(salt, iv, data), passphrase) ?: return Outcome.WrongPassphrase
+            val (hidden, body) = Envelope.open(plain) ?: return corrupt()
+            if (hidden.size !in 0..Protocol.MAX_FILE_BYTES) return corrupt()
+            details = hidden
+            data = body
         }
-        if (m.comp == Protocol.COMP_GZIP) {
-            data = Compression.gunzip(data, m.size) ?: return corrupt()
+        if (details.comp == Protocol.COMP_GZIP) {
+            data = Compression.gunzip(data, details.size) ?: return corrupt()
         }
-        if (data.size != m.size || Hashing.sha256Hex(data) != m.sha256) return corrupt()
-        return Outcome.Verified(safeFileName(m.name), m.mime, data)
+        if (data.size != details.size || Hashing.sha256Hex(data) != details.sha256) return corrupt()
+        return Outcome.Verified(safeFileName(details.name), details.mime, data)
     }
 
     private fun corrupt(): Outcome {

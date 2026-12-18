@@ -114,4 +114,11 @@
     <string name="smaller_note">%1$s سے چھوٹی کی گئی۔ مقام اور کیمرے کی تفصیل ہٹا دی گئی۔</string>
     <string name="shrink_failed">یہ تصویر چھوٹی نہیں ہو سکی۔</string>
     <string name="stalled">کچھ دیر سے نیا ٹکڑا نہیں آیا۔ رفتار کم کریں، پوری سکرین استعمال کریں اور فون سیدھا رکھیں۔</string>
+    <string name="show">دکھائیں</string>
+    <string name="hide">چھپائیں</string>
+    <string name="passphrase_short">کم از کم %1$d حروف لکھیں۔</string>
+    <string name="risky_title">یہ فائل کوڈ چلا سکتی ہے</string>
+    <string name="risky_warning">ایپس اور اسکرپٹ فون کو نقصان پہنچا سکتے ہیں۔ بھیجنے والے پر بھروسا ہو تبھی رکھیں۔</string>
+    <string name="save_anyway">پھر بھی محفوظ کریں</string>
+    <string name="cancel">منسوخ</string>
 </resources>

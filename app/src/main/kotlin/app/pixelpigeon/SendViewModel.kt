@@ -46,6 +46,8 @@ class SendViewModel(application: Application) : AndroidViewModel(application) {
     var paused by mutableStateOf(false)
     var fullscreen by mutableStateOf(false)
     var passphrase by mutableStateOf("")
+    val passphraseTooShort: Boolean
+        get() = passphrase.isNotEmpty() && passphrase.length < Protocol.MIN_PASSPHRASE_LENGTH
 
     var fps by mutableIntStateOf(prefs.getInt("fps", 6))
         private set
@@ -123,6 +125,7 @@ class SendViewModel(application: Application) : AndroidViewModel(application) {
 
     fun start(onReady: () -> Unit) {
         val file = draft ?: return
+        if (passphraseTooShort) return
         job?.cancel()
         busy = true
         val size = chunkSize

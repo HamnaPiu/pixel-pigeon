@@ -28,10 +28,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -66,13 +66,14 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.pixelpigeon.core.isRiskyFile
 import app.pixelpigeon.ui.Page
+import app.pixelpigeon.ui.PassphraseField
 import app.pixelpigeon.ui.Panel
 import app.pixelpigeon.ui.PrimaryButton
 import app.pixelpigeon.ui.SecondaryButton
@@ -283,12 +284,7 @@ private fun PieceSheet(total: Int, received: Int, has: (Int) -> Boolean, descrip
 private fun Locked(vm: ReceiveViewModel) {
     var passphrase by remember { mutableStateOf("") }
     Text(stringResource(R.string.locked_title), style = MaterialTheme.typography.titleLarge)
-    OutlinedTextField(
-        passphrase, { passphrase = it },
-        label = { Text(stringResource(R.string.passphrase)) },
-        visualTransformation = PasswordVisualTransformation(),
-        singleLine = true, modifier = Modifier.fillMaxWidth(),
-    )
+    PassphraseField(passphrase, { passphrase = it }, stringResource(R.string.passphrase))
     if (vm.wrongPassphrase) Text(stringResource(R.string.wrong_passphrase), color = MaterialTheme.colorScheme.error)
     PrimaryButton(stringResource(R.string.unlock), { vm.unlock(passphrase) }, enabled = passphrase.isNotEmpty())
     SecondaryButton(stringResource(R.string.scan_again), vm::reset)
@@ -358,7 +354,24 @@ private fun Done(vm: ReceiveViewModel) {
         Panel { Text(text.take(4000)) }
         SecondaryButton(stringResource(R.string.copy_text), { copy(text) })
     }
-    PrimaryButton(stringResource(R.string.save), { saver.launch(file.name) })
+    var confirmSave by remember(file) { mutableStateOf(false) }
+    val risky = isRiskyFile(file.name, mime)
+    if (risky) Text(stringResource(R.string.risky_warning), color = MaterialTheme.colorScheme.error)
+    PrimaryButton(stringResource(R.string.save), { if (risky) confirmSave = true else saver.launch(file.name) })
+    if (confirmSave) {
+        AlertDialog(
+            onDismissRequest = { confirmSave = false },
+            title = { Text(stringResource(R.string.risky_title)) },
+            text = { Text(stringResource(R.string.risky_warning)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmSave = false
+                    saver.launch(file.name)
+                }) { Text(stringResource(R.string.save_anyway)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmSave = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     when (vm.saveState) {
         SaveState.SAVED -> Text(stringResource(R.string.saved) + " ✓", color = MaterialTheme.colorScheme.tertiary)
         SaveState.FAILED -> Text(stringResource(R.string.save_failed), color = MaterialTheme.colorScheme.error)

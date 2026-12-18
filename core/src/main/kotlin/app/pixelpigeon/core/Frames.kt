@@ -6,6 +6,10 @@ import kotlinx.serialization.json.Json
 
 object Protocol {
     const val VERSION = 1
+
+    /** Locked transfers: the file's details travel inside the encrypted part. */
+    const val LOCKED_VERSION = 2
+    const val MIN_PASSPHRASE_LENGTH = 8
     const val MANIFEST_EVERY = 8
     const val DEFAULT_CHUNK_SIZE = 500
     const val MIN_CHUNK_SIZE = 50
@@ -39,6 +43,30 @@ data class Manifest(
     val salt: String? = null,
     val iv: String? = null,
 )
+
+/** What a locked transfer hides from anyone filming the screen. */
+@Serializable
+internal data class Details(val name: String, val mime: String, val size: Int, val sha256: String, val comp: String)
+
+/** Layout of the encrypted bytes: a two-byte header length, the [Details] as JSON, then the file. */
+internal object Envelope {
+    fun wrap(details: Details, body: ByteArray): ByteArray {
+        val header = Json.encodeToString(Details.serializer(), details).toByteArray()
+        return byteArrayOf((header.size shr 8).toByte(), header.size.toByte()) + header + body
+    }
+
+    fun open(bytes: ByteArray): Pair<Details, ByteArray>? {
+        if (bytes.size < 2) return null
+        val end = 2 + ((bytes[0].toInt() and 0xff) shl 8 or (bytes[1].toInt() and 0xff))
+        if (end > bytes.size) return null
+        val details = try {
+            Json.decodeFromString(Details.serializer(), bytes.decodeToString(2, end))
+        } catch (_: IllegalArgumentException) {
+            return null
+        }
+        return details to bytes.copyOfRange(end, bytes.size)
+    }
+}
 
 sealed interface Frame {
     val sid: String
@@ -107,15 +135,19 @@ object Frames {
     }
 
     private fun isPlausible(m: Manifest): Boolean {
-        val maxCompressed = Protocol.MAX_FILE_BYTES + 64
+        val maxCompressed = Protocol.MAX_FILE_BYTES + 2048 // room for the locked header and tag
         val encrypted = m.enc == Protocol.ENC_AES
-        return m.v == Protocol.VERSION &&
+        val detailsOk = if (encrypted) {
+            m.v == Protocol.LOCKED_VERSION && m.size == 0 && m.sha256.isEmpty()
+        } else {
+            m.v == Protocol.VERSION && HEX64.matches(m.sha256)
+        }
+        return detailsOk &&
             m.size in 0..Protocol.MAX_FILE_BYTES &&
             m.csize in 0..maxCompressed &&
             m.chunkSize in Protocol.MIN_CHUNK_SIZE..Protocol.MAX_CHUNK_SIZE &&
             m.chunks == chunkCount(m.csize, m.chunkSize) &&
             m.chunks <= Protocol.MAX_CHUNKS &&
-            HEX64.matches(m.sha256) &&
             (m.comp == Protocol.COMP_GZIP || m.comp == Protocol.COMP_NONE) &&
             (encrypted || m.enc == Protocol.ENC_NONE) &&
             (!encrypted || (m.salt != null && m.iv != null))
@@ -125,7 +157,15 @@ object Frames {
 /** Strips folders and control characters so a received name is safe to suggest to the file picker. */
 fun safeFileName(name: String): String =
     name.substringAfterLast('/').substringAfterLast('\\')
-        .filterNot { it.isISOControl() || it in "<>:\"|?*" }
+        // Direction controls can make "gpj.apk" read as "kpa.jpg".
+        .filterNot { it.isISOControl() || it in "<>:\"|?*" || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069' }
         .trim().trim('.')
         .let { if (it.length > Protocol.MAX_NAME_LENGTH) it.takeLast(Protocol.MAX_NAME_LENGTH) else it }
         .ifEmpty { "file" }
+
+private val RISKY_EXTENSIONS = setOf("apk", "apks", "apkm", "xapk", "exe", "msi", "bat", "cmd", "scr", "ps1", "sh", "jar", "js", "vbs")
+
+/** Files that can run code, which a receiver should think twice about. */
+fun isRiskyFile(name: String, mime: String): Boolean =
+    mime == "application/vnd.android.package-archive" ||
+        ('.' in name && name.substringAfterLast('.').lowercase() in RISKY_EXTENSIONS)

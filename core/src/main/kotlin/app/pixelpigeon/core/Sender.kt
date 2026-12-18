@@ -70,18 +70,26 @@ object Sender {
         val packed = Compression.gzip(bytes)
         val compressed = packed.size < bytes.size
         var payload = if (compressed) packed else bytes
-        val sealed = passphrase?.takeIf { it.isNotEmpty() }?.let { Crypto.encrypt(payload, it) }
-        if (sealed != null) payload = sealed.data
-        val manifest = Manifest(
-            v = Protocol.VERSION,
+        val details = Details(
             name = safeFileName(name),
             mime = mime.take(100),
             size = bytes.size,
+            sha256 = Hashing.sha256Hex(bytes),
+            comp = if (compressed) Protocol.COMP_GZIP else Protocol.COMP_NONE,
+        )
+        val sealed = passphrase?.takeIf { it.isNotEmpty() }?.let { Crypto.encrypt(Envelope.wrap(details, payload), it) }
+        if (sealed != null) payload = sealed.data
+        val open = details.takeIf { sealed == null }
+        val manifest = Manifest(
+            v = if (sealed == null) Protocol.VERSION else Protocol.LOCKED_VERSION,
+            name = open?.name.orEmpty(),
+            mime = open?.mime.orEmpty(),
+            size = open?.size ?: 0,
             csize = payload.size,
             chunks = chunkCount(payload.size, chunkSize),
             chunkSize = chunkSize,
-            sha256 = Hashing.sha256Hex(bytes),
-            comp = if (compressed) Protocol.COMP_GZIP else Protocol.COMP_NONE,
+            sha256 = open?.sha256.orEmpty(),
+            comp = open?.comp ?: Protocol.COMP_NONE,
             enc = if (sealed != null) Protocol.ENC_AES else Protocol.ENC_NONE,
             salt = sealed?.let { Base64Url.encode(it.salt) },
             iv = sealed?.let { Base64Url.encode(it.iv) },

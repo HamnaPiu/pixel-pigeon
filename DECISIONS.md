@@ -16,4 +16,6 @@
 | Added from the "could have" list: emergency note; from "should have": share target and ZIP bundling | Cheap, and the emergency note directly serves SDG 11 and 13. |
 | Fountain repair codes (random XOR over GF(2), solved by elimination) added after field test 1 | A 207-piece transfer stuck with 8 pieces missing. Pieces are still sent in order first; repair codes follow. Solving is limited to 2,048 missing pieces. |
 | "Send a smaller copy" for photos (1280 px, JPEG 70) | A 3.85 MB photo needed 25 minutes per pass in testing. |
+| Locked transfers use manifest version 2: name, type, size and hash travel inside the ciphertext. Passphrases need 8+ characters. | A filmed screen allowed confirming guesses about the file and guessing short passphrases offline. |
+| Warning before saving apps and scripts; text-direction characters stripped from names | A received file may come from a stranger. |
 | Not built: binary frames, history, Bluetooth or Wi-Fi modes | Cut to protect testing time; Wi-Fi would require the internet permission. |

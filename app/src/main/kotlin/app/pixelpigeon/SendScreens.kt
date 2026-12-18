@@ -44,7 +44,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,10 +54,12 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import app.pixelpigeon.core.Protocol
 import app.pixelpigeon.core.loopLengthFor
 import app.pixelpigeon.ui.IconAction
 import app.pixelpigeon.ui.Page
 import app.pixelpigeon.ui.Panel
+import app.pixelpigeon.ui.PassphraseField
 import app.pixelpigeon.ui.PrimaryButton
 import app.pixelpigeon.ui.SecondaryButton
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
@@ -130,18 +131,21 @@ fun ComposeScreen(vm: SendViewModel, onBack: () -> Unit, onStarted: () -> Unit) 
                 }
                 SecondaryButton(stringResource(R.string.change), vm::clear)
                 SpeedControls(vm)
-                OutlinedTextField(
+                PassphraseField(
                     vm.passphrase, { vm.passphrase = it },
-                    label = { Text(stringResource(R.string.passphrase_optional)) },
-                    visualTransformation = PasswordVisualTransformation(),
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    stringResource(R.string.passphrase_optional),
+                    error = if (vm.passphraseTooShort) {
+                        stringResource(R.string.passphrase_short, Protocol.MIN_PASSPHRASE_LENGTH)
+                    } else {
+                        null
+                    },
                 )
                 Text(
                     stringResource(R.string.passphrase_warning),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                PrimaryButton(stringResource(R.string.release), { vm.start(onStarted) })
+                PrimaryButton(stringResource(R.string.release), { vm.start(onStarted) }, enabled = !vm.passphraseTooShort)
             }
         }
     }
@@ -237,7 +241,8 @@ fun StreamScreen(vm: SendViewModel, onBack: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconAction(R.drawable.ic_close, stringResource(R.string.close), onBack)
             Text(
-                transfer.manifest.name,
+                // A locked manifest carries no name, so show the sender's own copy of it.
+                vm.draft?.name.orEmpty(),
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),

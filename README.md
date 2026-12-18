@@ -35,7 +35,8 @@ These describe **intended use**. Measured results are below, and only measured r
 
 - Send files (several become one ZIP), typed notes, or anything from Android's share sheet
 - Receive with live progress, a map of pieces still missing, and a hash check before anything is saved
-- Optional passphrase encryption (AES-256-GCM, PBKDF2)
+- Optional passphrase encryption (AES-256-GCM, PBKDF2, 8 characters or more) that also hides the file name, type and hash
+- A warning before saving a received app or script
 - Emergency note template for your own contacts and meeting point
 - Fountain-code repair, so missed codes do not stall a transfer
 - Optional smaller copy of photos before sending
@@ -59,7 +60,7 @@ The barcode reader is Google's ML Kit (bundled, on-device). It ships with usage 
 - **Slow by design.** Good for text, PDFs and small images; best under 300 KB; hard limit 8 MB.
 - **Android only.** No iPhone version.
 - The receiver needs a working camera.
-- Anyone who can see the sender's screen can record the codes. Use a passphrase for sensitive files; the file name, size and hash stay visible even then.
+- Anyone who can see the sender's screen can record the codes. Use a long passphrase for sensitive files; only the approximate size stays visible then, and a weak passphrase can still be guessed from a recording.
 - Progress is lost if Android closes the app mid-transfer.
 
 ## Measured results
