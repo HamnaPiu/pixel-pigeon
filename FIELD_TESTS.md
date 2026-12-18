@@ -19,6 +19,9 @@ Target: at least **10 people** and **3 phone pairs**, one with a low-end phone.
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | | | 20 KB | 6 | 500 | | | | | | |
 
+## Observations
+- 2026-12-18, casual test: 3.85 MB photo, 6 codes/s, 500-byte pieces, indoors. In progress at 3%: 264 of 8063 pieces caught when the sender was at code 505 of 9071 (roughly 6 in 10 codes read). Estimated 25 min per full pass. Phone models not yet recorded.
+
 ## Feedback
 Ask each person: **"Would you use this when you had no internet?"** and **"What confused you?"**
 
