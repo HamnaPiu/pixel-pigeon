@@ -8,6 +8,15 @@ Pixel Pigeon is an Android app that moves a small file from one phone to another
 
 The old way to send a message with no infrastructure was a carrier pigeon. This one carries files as pixels. (For the standards-minded: [RFC 1149](https://www.rfc-editor.org/rfc/rfc1149).)
 
+<p>
+<img src="docs/screenshots/home.png" width="190" alt="Home screen with Release the pigeon and Catch the pigeon">
+<img src="docs/screenshots/send.png" width="190" alt="Sending screen showing a QR code">
+<img src="docs/screenshots/verified.png" width="190" alt="Received file stamped Verified">
+<img src="docs/screenshots/urdu.png" width="190" alt="Home screen in Urdu, right to left">
+</p>
+
+_Screenshots are from the release build on a virtual phone._
+
 ## Why
 
 A data plan should not decide who gets information. Pixel Pigeon is for people who are online badly or not at all: expensive mobile data, flood or outage zones, crowded exam-week networks, places with no coverage.
@@ -38,6 +47,8 @@ The app **has no internet permission**, so Android will not let it open a networ
 
 - On the phone: *Settings → Apps → Pixel Pigeon → Permissions* lists only **Camera**.
 - On the APK: `bash ci/check-permissions.sh <file.apk>`. CI runs this on every build and release.
+
+<img src="docs/screenshots/permissions.png" width="220" alt="Android permission screen listing only Camera">
 
 The barcode reader is Google's ML Kit (bundled, on-device). It ships with usage logging that would need the network; the app removes those permissions and the log transport's backend registration (see [the manifest](app/src/main/AndroidManifest.xml)).
 

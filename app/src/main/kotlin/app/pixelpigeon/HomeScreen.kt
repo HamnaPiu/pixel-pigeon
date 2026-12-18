@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import app.pixelpigeon.ui.AirmailStripe
+import app.pixelpigeon.ui.Display
 import app.pixelpigeon.ui.PixelPigeon
 import app.pixelpigeon.ui.StampButton
 
@@ -55,7 +56,8 @@ fun HomeScreen(app: AppViewModel, onSend: () -> Unit, onCatch: () -> Unit) {
                 }
                 PixelPigeon(Modifier.width(112.dp))
                 Spacer(Modifier.height(16.dp))
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displayMedium)
+                // The name stays English in Urdu, so it keeps its own typeface.
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displayMedium.copy(fontFamily = Display))
                 Text(stringResource(R.string.tagline), style = MaterialTheme.typography.titleLarge, color = colors.primary)
                 Text(stringResource(R.string.subtitle), color = colors.onSurfaceVariant)
                 Spacer(Modifier.height(32.dp))

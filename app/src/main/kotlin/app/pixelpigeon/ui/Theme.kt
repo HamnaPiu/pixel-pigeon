@@ -61,7 +61,7 @@ private fun bricolage(weight: Int, width: Float) = Font(
     ),
 )
 
-private val Display = FontFamily(bricolage(600, 92f), bricolage(800, 85f))
+internal val Display = FontFamily(bricolage(600, 92f), bricolage(800, 85f))
 
 /** Urdu needs the system Nastaliq font and taller lines; Latin headings use the display face. */
 private fun typography(urdu: Boolean): Typography {
