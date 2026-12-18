@@ -1,0 +1,89 @@
+<img src="docs/logo.svg" width="96" alt="Pixel pigeon logo">
+
+# Pixel Pigeon
+
+**Files by pixel post.** Share files with no internet.
+
+Pixel Pigeon is an Android app that moves a small file from one phone to another with **no internet, no Bluetooth, no cable and no server**. One screen plays a looping stream of QR codes; the other phone's camera collects them, rebuilds the file and proves it is intact with a SHA-256 hash.
+
+The old way to send a message with no infrastructure was a carrier pigeon. This one carries files as pixels. (For the standards-minded: [RFC 1149](https://www.rfc-editor.org/rfc/rfc1149).)
+
+## Why
+
+A data plan should not decide who gets information. Pixel Pigeon is for people who are online badly or not at all: expensive mobile data, flood or outage zones, crowded exam-week networks, places with no coverage.
+
+| SDG | Target | Intended contribution |
+|---|---|---|
+| **9** Industry, innovation and infrastructure | 9.c, access to information and communications technology | Moves information where there is no working internet |
+| **10** Reduced inequalities | 10.2, inclusion of all | Needs no data plan; runs on Android 8.0 and newer |
+| **11** Sustainable cities and communities | 11.5, people affected by disasters | Neighbours can pass on meeting points and contacts when networks fail |
+| **13** Climate action | 13.1, resilience to climate-related hazards | A fallback for flood and heat seasons |
+| **4** Quality education | Goal level | Students share notes without spending data |
+
+These describe **intended use**. Measured results are below, and only measured results.
+
+## Features
+
+- Send files (several become one ZIP), typed notes, or anything from Android's share sheet
+- Receive with live progress, a map of pieces still missing, and a hash check before anything is saved
+- Optional passphrase encryption (AES-256-GCM, PBKDF2)
+- Emergency note template for your own contacts and meeting point
+- Adjustable speed and piece size, torch, tap to focus
+- English and Urdu (right to left), TalkBack labels, light and dark themes
+- Self-test with a copyable throughput report
+
+## Privacy, and how to check it
+
+The app **has no internet permission**, so Android will not let it open a network connection.
+
+- On the phone: *Settings → Apps → Pixel Pigeon → Permissions* lists only **Camera**.
+- On the APK: `bash ci/check-permissions.sh <file.apk>`. CI runs this on every build and release.
+
+The barcode reader is Google's ML Kit (bundled, on-device). It ships with usage logging that would need the network; the app removes those permissions and the log transport's backend registration (see [the manifest](app/src/main/AndroidManifest.xml)).
+
+## Limits
+
+- **Slow by design.** Good for text, PDFs and small images; best under 500 KB; hard limit 8 MB.
+- **Android only.** No iPhone version.
+- The receiver needs a working camera.
+- Anyone who can see the sender's screen can record the codes. Use a passphrase for sensitive files; the file name, size and hash stay visible even then.
+- Progress is lost if Android closes the app mid-transfer.
+
+## Measured results
+
+_Not collected yet. See [FIELD_TESTS.md](FIELD_TESTS.md). This table will hold real numbers only._
+
+| File | Phones | Success | Time | Throughput |
+|---|---|---|---|---|
+| 20 KB | | | | |
+| 100 KB | | | | |
+| 500 KB | | | | |
+
+## Install
+
+Download the APK from **Releases** and follow [INSTALL.md](INSTALL.md).
+
+## How it works
+
+```
+file ─ SHA-256 ─ gzip ─ (encrypt) ─ cut into pieces ─▶ QR, QR, QR … in a loop
+                                                             │ camera
+saved file ◀─ hash matches ─ gunzip ◀─ (decrypt) ◀─ join ◀───┘
+```
+
+Frames are plain text: `R1M.<session>.<manifest>` and `R1D.<session>.<index>.<bytes>`. The manifest repeats every eight frames so a receiver can join at any moment. The sender loops, so a missed piece simply comes round again. No reply channel is needed.
+
+## Build
+
+JDK 17+ and the Android SDK (platform 37.2). No Android Studio needed.
+
+```bash
+./gradlew :core:test            # protocol tests, plain JVM
+./gradlew :app:assembleDebug    # test APK
+```
+
+`core/` is pure Kotlin (protocol, compression, crypto); `app/` is the Android interface. Releases: [RELEASING.md](RELEASING.md). Choices and why: [DECISIONS.md](DECISIONS.md).
+
+## Licence
+
+[MIT](LICENSE). Heading font: Bricolage Grotesque, [SIL OFL](docs/licenses/BricolageGrotesque-OFL.txt).
