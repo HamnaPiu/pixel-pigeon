@@ -65,7 +65,16 @@ The barcode reader is Google's ML Kit (bundled, on-device). It ships with usage 
 
 ## Measured results
 
-_Not collected yet. See [FIELD_TESTS.md](FIELD_TESTS.md). This table will hold real numbers only._
+Version 0.2.0, Google Pixel 7 Pro sending to Xiaomi Redmi 13C, 500-byte pieces, one run each. All arrived with a matching SHA-256.
+
+| File | Time | Speed |
+|---|---|---|
+| 47.2 KB, passphrase-locked | 18.3 s | 2.57 KB/s |
+| 82 KB (2.03 MB photo sent as a smaller copy) | 35.4 s | 2.32 KB/s |
+| 200.7 KB JPG | 90.2 s | 2.23 KB/s |
+| 217.8 KB | 98.6 s | 2.21 KB/s |
+
+These come from one phone pair; light and distance were not recorded. All transfers, including failures, are in [FIELD_TESTS.md](FIELD_TESTS.md).
 
 | File | Phones | Success | Time | Throughput |
 |---|---|---|---|---|
