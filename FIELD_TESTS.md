@@ -13,12 +13,12 @@ Target: at least **10 people** and **3 phone pairs**, one with a low-end phone.
 | Phone model | Android | Role | Low-end? |
 |---|---|---|---|
 | Samsung SM-G996U | 15 | Receiver | No |
-| _not yet recorded_ | | Sender | |
+| Samsung Galaxy J7 Pro (SM-J730F) | _not yet recorded_ | Sender | Older phone (2017) |
 
 ## Transfers
 | # | Sender | Receiver | Size | Speed (codes/s) | Piece bytes | Light | Distance | Success? | Time (s) | KB/s | If failed, why |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | _not yet recorded_ | SM-G996U | 8.7 KB (video) | | 500 | | | Yes, hash verified | 3.2 | 2.72 | |
+| 1 | SM-J730F | SM-G996U | 8.7 KB (video) | | 500 | | | Yes, hash verified | 3.2 | 2.72 | |
 
 ## Observations
 - 2026-12-18, casual test: 3.85 MB photo, 6 codes/s, 500-byte pieces, indoors. In progress at 3%: 264 of 8063 pieces caught when the sender was at code 505 of 9071 (roughly 6 in 10 codes read). Estimated 25 min per full pass. Phone models not yet recorded.
