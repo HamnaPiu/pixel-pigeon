@@ -161,7 +161,7 @@ private fun Scanning(vm: ReceiveViewModel) {
 
     val view = LocalView.current
     LaunchedEffect(vm.received) {
-        if (vm.vibrate && vm.received > 0) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        if (vm.vibrate && vm.received > 0) view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
     }
 
     if (failed) {
