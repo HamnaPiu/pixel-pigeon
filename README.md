@@ -37,6 +37,8 @@ These describe **intended use**. Measured results are below, and only measured r
 - Receive with live progress, a map of pieces still missing, and a hash check before anything is saved
 - Optional passphrase encryption (AES-256-GCM, PBKDF2)
 - Emergency note template for your own contacts and meeting point
+- Fountain-code repair, so missed codes do not stall a transfer
+- Optional smaller copy of photos before sending
 - Adjustable speed and piece size, torch, tap to focus
 - English and Urdu (right to left), TalkBack labels, light and dark themes
 - Self-test with a copyable throughput report
@@ -54,7 +56,7 @@ The barcode reader is Google's ML Kit (bundled, on-device). It ships with usage 
 
 ## Limits
 
-- **Slow by design.** Good for text, PDFs and small images; best under 500 KB; hard limit 8 MB.
+- **Slow by design.** Good for text, PDFs and small images; best under 300 KB; hard limit 8 MB.
 - **Android only.** No iPhone version.
 - The receiver needs a working camera.
 - Anyone who can see the sender's screen can record the codes. Use a passphrase for sensitive files; the file name, size and hash stay visible even then.
@@ -82,7 +84,7 @@ file ─ SHA-256 ─ gzip ─ (encrypt) ─ cut into pieces ─▶ QR, QR, QR �
 saved file ◀─ hash matches ─ gunzip ◀─ (decrypt) ◀─ join ◀───┘
 ```
 
-Frames are plain text: `R1M.<session>.<manifest>` and `R1D.<session>.<index>.<bytes>`. The manifest repeats every eight frames so a receiver can join at any moment. The sender loops, so a missed piece simply comes round again. No reply channel is needed.
+Frames are plain text: `R1M.<session>.<manifest>`, `R1D.<session>.<index>.<bytes>` and `R1F.<session>.<seed>.<bytes>`. The manifest repeats every eight frames so a receiver can join at any moment. The sender shows every piece once, then **repair codes** (a fountain code): each is the XOR of a random half of the pieces, so almost any new one fills a gap and the receiver never waits for one particular code. No reply channel is needed. Files over 2,048 pieces alternate between pieces and repair codes.
 
 ## Build
 

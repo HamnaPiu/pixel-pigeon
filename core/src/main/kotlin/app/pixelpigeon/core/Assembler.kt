@@ -31,16 +31,23 @@ class Assembler {
         private set
     private val pieces = HashMap<Int, ByteArray>()
 
-    val received: Int get() = pieces.size
+    /** Partly solved repair codes, keyed by the lowest piece each one still depends on. */
+    private val equations = HashMap<Int, Equation>()
+
+    private class Equation(val mask: LongArray, val data: ByteArray)
+
+    /** Pieces caught, counting those that are pinned down but not yet solved. */
+    val received: Int get() = pieces.size + equations.size
 
     val isComplete: Boolean get() = manifest?.let { pieces.size == it.chunks } ?: false
 
-    fun has(index: Int): Boolean = pieces.containsKey(index)
+    fun has(index: Int): Boolean = pieces.containsKey(index) || equations.containsKey(index)
 
     fun reset() {
         sid = null
         manifest = null
         pieces.clear()
+        equations.clear()
     }
 
     fun offer(text: String): Offer {
@@ -49,6 +56,7 @@ class Assembler {
         val result = when (frame) {
             is Frame.Meta -> offerManifest(frame.manifest)
             is Frame.Data -> offerData(frame.index, frame.bytes)
+            is Frame.Repair -> offerRepair(frame.seed, frame.bytes)
         }
         if (result == Offer.ACCEPTED) sid = frame.sid
         return result
@@ -67,8 +75,63 @@ class Assembler {
         if (m != null && !fits(m, index, bytes.size)) return Offer.IGNORED
         if (pieces.containsKey(index)) return Offer.DUPLICATE
         if (m == null && pieces.size >= MAX_BUFFERED) return Offer.IGNORED
+        val before = received
         pieces[index] = bytes
-        return Offer.ACCEPTED
+        // An equation that was standing in for this piece still says something about later ones.
+        equations.remove(index)?.let { reduce(it.mask, it.data) }
+        if (m != null) solve(m)
+        // A piece already pinned down by repair codes adds nothing to the count.
+        return if (received > before || pieces.containsKey(index)) Offer.ACCEPTED else Offer.DUPLICATE
+    }
+
+    private fun offerRepair(seed: Int, bytes: ByteArray): Offer {
+        val m = manifest ?: return Offer.IGNORED
+        if (bytes.size != m.chunkSize) return Offer.IGNORED
+        if (m.chunks - pieces.size > Protocol.MAX_SOLVABLE) return Offer.IGNORED
+        val before = received
+        reduce(Fountain.mask(seed, m.chunks), bytes.copyOf())
+        solve(m)
+        return if (received > before || isComplete) Offer.ACCEPTED else Offer.DUPLICATE
+    }
+
+    /** One step of Gaussian elimination over XOR: keep the equation only if it adds something new. */
+    private fun reduce(mask: LongArray, data: ByteArray) {
+        while (true) {
+            val lowest = Fountain.lowestBit(mask)
+            if (lowest < 0) return
+            val known = pieces[lowest]
+            if (known != null) {
+                Fountain.xorInto(data, known)
+                mask[lowest / 64] = mask[lowest / 64] and (1L shl (lowest % 64)).inv()
+                continue
+            }
+            val other = equations[lowest]
+            if (other == null) {
+                equations[lowest] = Equation(mask, data)
+                return
+            }
+            for (w in mask.indices) mask[w] = mask[w] xor other.mask[w]
+            Fountain.xorInto(data, other.data)
+        }
+    }
+
+    /** Once there is one equation per missing piece, substitute from the last piece backwards. */
+    private fun solve(m: Manifest) {
+        if (equations.isEmpty() || pieces.size + equations.size < m.chunks) return
+        for (index in equations.keys.sortedDescending()) {
+            val equation = equations.getValue(index)
+            for (w in equation.mask.indices) {
+                var bits = equation.mask[w]
+                while (bits != 0L) {
+                    val other = w * 64 + java.lang.Long.numberOfTrailingZeros(bits)
+                    bits = bits and (bits - 1)
+                    if (other != index) pieces[other]?.let { Fountain.xorInto(equation.data, it) }
+                }
+            }
+            val length = if (index == m.chunks - 1) m.csize - index * m.chunkSize else m.chunkSize
+            pieces[index] = equation.data.copyOf(length)
+        }
+        equations.clear()
     }
 
     private fun fits(m: Manifest, index: Int, length: Int): Boolean =

@@ -21,7 +21,7 @@
     <string name="note_label">آپ کا نوٹ</string>
     <string name="use_note">یہ نوٹ استعمال کریں</string>
     <string name="change">بدلیں</string>
-    <string name="estimate">ایک پورا چکر تقریباً %1$s</string>
+    <string name="estimate">کم از کم %1$s۔ چھوٹے ہوئے کوڈ وقت بڑھاتے ہیں۔</string>
     <string name="large_warning">QR کے لیے یہ بڑی فائل ہے۔ دونوں فون سیدھے رکھیں اور ہو سکے تو چارج پر لگائیں۔</string>
     <string name="too_large">یہ فائل 8 MB سے بڑی ہے۔ چھوٹی فائل چنیں۔</string>
     <string name="read_failed">فائل نہیں پڑھی جا سکی۔ دوسری آزمائیں۔</string>
@@ -109,4 +109,9 @@
     <string name="em_create">بھیجنے کے لیے تیار کریں</string>
     <string name="seconds">%1$d سیکنڈ</string>
     <string name="minutes">%1$d منٹ %2$d سیکنڈ</string>
+    <string name="send_smaller">چھوٹی کاپی بھیجیں (بہتر)</string>
+    <string name="send_original">اصل فائل بھیجیں</string>
+    <string name="smaller_note">%1$s سے چھوٹی کی گئی۔ مقام اور کیمرے کی تفصیل ہٹا دی گئی۔</string>
+    <string name="shrink_failed">یہ تصویر چھوٹی نہیں ہو سکی۔</string>
+    <string name="stalled">کچھ دیر سے نیا ٹکڑا نہیں آیا۔ رفتار کم کریں، پوری سکرین استعمال کریں اور فون سیدھا رکھیں۔</string>
 </resources>

@@ -117,6 +117,17 @@ fun ComposeScreen(vm: SendViewModel, onBack: () -> Unit, onStarted: () -> Unit) 
                         Text(stringResource(R.string.large_warning), color = MaterialTheme.colorScheme.error)
                     }
                 }
+                if (draft.isShrinkable() && vm.original == null) {
+                    PrimaryButton(stringResource(R.string.send_smaller), vm::shrink)
+                }
+                vm.original?.let { original ->
+                    Text(
+                        stringResource(R.string.smaller_note, formatBytes(original.bytes.size)),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    SecondaryButton(stringResource(R.string.send_original), vm::useOriginal)
+                }
                 SecondaryButton(stringResource(R.string.change), vm::clear)
                 SpeedControls(vm)
                 OutlinedTextField(
@@ -206,7 +217,7 @@ fun StreamScreen(vm: SendViewModel, onBack: () -> Unit) {
         }
     }
 
-    val matrix = remember(transfer, vm.position % transfer.loopLength) {
+    val matrix = remember(transfer, vm.position) {
         Encoder.encode(transfer.frameAt(vm.position), ErrorCorrectionLevel.L).matrix
     }
     val description = stringResource(R.string.qr_description)

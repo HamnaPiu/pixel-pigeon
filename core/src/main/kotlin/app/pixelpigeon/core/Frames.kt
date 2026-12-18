@@ -15,6 +15,9 @@ object Protocol {
     const val MAX_FILE_BYTES = 8 * 1024 * 1024
     const val MAX_CHUNKS = 65_536
     const val MAX_NAME_LENGTH = 80
+
+    /** Repair codes are only solved for up to this many missing pieces, to stay light on old phones. */
+    const val MAX_SOLVABLE = 2048
     const val COMP_GZIP = "gzip"
     const val COMP_NONE = "none"
     const val ENC_AES = "aes-gcm"
@@ -42,6 +45,7 @@ sealed interface Frame {
 
     data class Meta(override val sid: String, val manifest: Manifest) : Frame
     class Data(override val sid: String, val index: Int, val bytes: ByteArray) : Frame
+    class Repair(override val sid: String, val seed: Int, val bytes: ByteArray) : Frame
 }
 
 fun chunkCount(length: Int, chunkSize: Int): Int = (length + chunkSize - 1) / chunkSize
@@ -55,6 +59,7 @@ fun loopLengthFor(length: Int, chunkSize: Int): Int {
 object Frames {
     private const val MANIFEST_PREFIX = "R1M"
     private const val DATA_PREFIX = "R1D"
+    private const val REPAIR_PREFIX = "R1F"
     private val SID = Regex("[A-Za-z0-9]{4,6}")
     private val HEX64 = Regex("[0-9a-f]{64}")
     private val json = Json { ignoreUnknownKeys = true }
@@ -64,6 +69,9 @@ object Frames {
 
     fun encodeData(sid: String, index: Int, bytes: ByteArray): String =
         "$DATA_PREFIX.$sid.$index.${Base64Url.encode(bytes)}"
+
+    fun encodeRepair(sid: String, seed: Int, bytes: ByteArray): String =
+        "$REPAIR_PREFIX.$sid.$seed.${Base64Url.encode(bytes)}"
 
     /** Returns null for anything that is not a well-formed, plausible frame. */
     fun decode(text: String): Frame? {
@@ -76,6 +84,11 @@ object Frames {
                 val index = parts[2].toIntOrNull()?.takeIf { it in 0 until Protocol.MAX_CHUNKS } ?: return null
                 val bytes = Base64Url.decode(parts[3]) ?: return null
                 if (bytes.isEmpty() || bytes.size > Protocol.MAX_CHUNK_SIZE) null else Frame.Data(sid, index, bytes)
+            }
+            parts[0] == REPAIR_PREFIX && parts.size == 4 -> {
+                val seed = parts[2].toIntOrNull()?.takeIf { it >= 0 } ?: return null
+                val bytes = Base64Url.decode(parts[3]) ?: return null
+                if (bytes.size !in Protocol.MIN_CHUNK_SIZE..Protocol.MAX_CHUNK_SIZE) null else Frame.Repair(sid, seed, bytes)
             }
             else -> null
         }

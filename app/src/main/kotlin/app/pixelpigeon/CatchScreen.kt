@@ -76,10 +76,13 @@ import app.pixelpigeon.ui.Page
 import app.pixelpigeon.ui.Panel
 import app.pixelpigeon.ui.PrimaryButton
 import app.pixelpigeon.ui.SecondaryButton
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.sqrt
+
+private const val STALL_MILLIS = 8_000L
 
 fun openAppSettings(context: Context) {
     context.startActivity(
@@ -242,6 +245,13 @@ private fun Progress(vm: ReceiveViewModel, total: Int) {
         }
     }
     PieceSheet(total, received, vm::has, text)
+    var stalled by remember { mutableStateOf(false) }
+    LaunchedEffect(received) {
+        stalled = false
+        delay(STALL_MILLIS)
+        stalled = true
+    }
+    if (stalled) Text(stringResource(R.string.stalled), color = MaterialTheme.colorScheme.error)
 }
 
 /** One cell per piece. Caught pieces are solid; missing ones are small dots, so colour is not the only cue. */

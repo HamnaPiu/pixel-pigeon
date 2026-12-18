@@ -97,7 +97,7 @@ class ReceiveViewModel(application: Application) : AndroidViewModel(application)
             }
             Offer.DUPLICATE -> repeats++
             Offer.FOREIGN -> foreignSeen = true
-            Offer.IGNORED -> if (startedAt == 0L) unreadable = true
+            Offer.IGNORED -> if (startedAt == 0L && !text.startsWith("R1")) unreadable = true
         }
     }
 

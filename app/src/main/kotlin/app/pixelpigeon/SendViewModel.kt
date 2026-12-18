@@ -23,7 +23,7 @@ import kotlin.random.Random
 val CHUNK_SIZES = listOf(200, 350, 500, 700, 900)
 const val MIN_FPS = 2
 const val MAX_FPS = 15
-const val SOFT_LIMIT_BYTES = 2 * 1024 * 1024
+const val SOFT_LIMIT_BYTES = 300 * 1024
 const val SELF_TEST_PREFIX = "pigeon-selftest-"
 
 class SendViewModel(application: Application) : AndroidViewModel(application) {
@@ -32,6 +32,10 @@ class SendViewModel(application: Application) : AndroidViewModel(application) {
     var draft by mutableStateOf<Loaded?>(null)
         private set
     var busy by mutableStateOf(false)
+        private set
+
+    /** The untouched file, kept while a smaller copy of a photo is selected. */
+    var original by mutableStateOf<Loaded?>(null)
         private set
     var error by mutableStateOf<Int?>(null)
         private set
@@ -53,6 +57,7 @@ class SendViewModel(application: Application) : AndroidViewModel(application) {
     fun clear() {
         job?.cancel()
         draft = null
+        original = null
         transfer = null
         error = null
         busy = false
@@ -90,6 +95,30 @@ class SendViewModel(application: Application) : AndroidViewModel(application) {
         clear()
         // Random bytes do not compress, so the measured speed is the honest worst case.
         draft = Loaded("$SELF_TEST_PREFIX${kilobytes}KB.bin", "application/octet-stream", Random.nextBytes(kilobytes * 1024))
+    }
+
+    fun shrink() {
+        val file = draft ?: return
+        busy = true
+        error = null
+        job = viewModelScope.launch {
+            val small = withContext(Dispatchers.Default) { file.shrunk() }
+            ensureActive()
+            if (small == null) {
+                error = R.string.shrink_failed
+            } else {
+                original = file
+                draft = small
+                transfer = null
+            }
+            busy = false
+        }
+    }
+
+    fun useOriginal() {
+        draft = original ?: return
+        original = null
+        transfer = null
     }
 
     fun start(onReady: () -> Unit) {

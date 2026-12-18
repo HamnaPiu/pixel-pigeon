@@ -22,7 +22,7 @@
     <string name="note_label">Your note</string>
     <string name="use_note">Use this note</string>
     <string name="change">Change</string>
-    <string name="estimate">About %1$s for one full pass</string>
+    <string name="estimate">At least %1$s. Missed codes add time.</string>
     <string name="large_warning">This is a large file for QR codes. Keep both phones steady and plugged in if you can.</string>
     <string name="too_large">That file is over 8 MB. Choose a smaller one.</string>
     <string name="read_failed">Could not read that file. Try another.</string>
@@ -110,4 +110,9 @@
     <string name="em_create">Prepare to send</string>
     <string name="seconds">%1$d sec</string>
     <string name="minutes">%1$d min %2$d sec</string>
+    <string name="send_smaller">Send a smaller copy (recommended)</string>
+    <string name="send_original">Send the original instead</string>
+    <string name="smaller_note">Resized from %1$s. Location and camera details are removed.</string>
+    <string name="shrink_failed">Could not make this photo smaller.</string>
+    <string name="stalled">No new pieces for a while. Lower the sender’s speed, use fullscreen and hold steady.</string>
 </resources>

@@ -14,4 +14,6 @@
 | On hash mismatch all pieces are discarded and scanning restarts | A wrong piece cannot be identified, and duplicates would otherwise be ignored forever. |
 | Bricolage Grotesque (OFL) for headings; Urdu uses the system Nastaliq font | A distinct voice for about 400 KB; no Latin font covers Urdu well. |
 | Added from the "could have" list: emergency note; from "should have": share target and ZIP bundling | Cheap, and the emergency note directly serves SDG 11 and 13. |
-| Not built: fountain codes, binary frames, history | Cut to protect testing time. |
+| Fountain repair codes (random XOR over GF(2), solved by elimination) added after field test 1 | A 207-piece transfer stuck with 8 pieces missing. Pieces are still sent in order first; repair codes follow. Solving is limited to 2,048 missing pieces. |
+| "Send a smaller copy" for photos (1280 px, JPEG 70) | A 3.85 MB photo needed 25 minutes per pass in testing. |
+| Not built: binary frames, history, Bluetooth or Wi-Fi modes | Cut to protect testing time; Wi-Fi would require the internet permission. |

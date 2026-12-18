@@ -19,11 +19,32 @@ class Transfer internal constructor(
         return Frames.encodeData(sid, index, payload.copyOfRange(from, to))
     }
 
-    /** The frame at [position] in the endless stream: a manifest, then eight data frames, repeated. */
+    /** XOR of the pieces selected by [seed]; the short last piece counts as padded with zeros. */
+    private fun repairFrame(seed: Int): String {
+        val mask = Fountain.mask(seed, manifest.chunks)
+        val out = ByteArray(manifest.chunkSize)
+        for (i in 0 until manifest.chunks) {
+            if (mask[i / 64] and (1L shl (i % 64)) == 0L) continue
+            val from = i * manifest.chunkSize
+            for (j in 0 until minOf(manifest.chunkSize, payload.size - from)) {
+                out[j] = (out[j].toInt() xor payload[from + j].toInt()).toByte()
+            }
+        }
+        return Frames.encodeRepair(sid, seed, out)
+    }
+
+    /**
+     * The frame at [position] in the endless stream. A manifest leads every eight codes. The first
+     * pass shows each piece once; after that come repair codes, never repeating. Files too large to
+     * solve alternate between a pass of pieces and a pass of repair codes.
+     */
     fun frameAt(position: Int): String {
-        val inLoop = Math.floorMod(position, loopLength)
         val group = Protocol.MANIFEST_EVERY + 1
-        return if (inLoop % group == 0) manifestFrame else dataFrame(inLoop - inLoop / group - 1)
+        val chunks = manifest.chunks
+        if (position % group == 0 || chunks == 0) return manifestFrame
+        val slot = position - position / group - 1
+        val piecesAgain = chunks > Protocol.MAX_SOLVABLE && (slot / chunks) % 2 == 0
+        return if (slot < chunks || piecesAgain) dataFrame(slot % chunks) else repairFrame(slot - chunks)
     }
 }
 

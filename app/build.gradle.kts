@@ -6,7 +6,7 @@ plugins {
 }
 
 // A release tag such as v0.1.0 sets the version; CI passes it in.
-val releaseVersion: String = System.getenv("VERSION_NAME")?.removePrefix("v") ?: "0.1.0"
+val releaseVersion: String = System.getenv("VERSION_NAME")?.removePrefix("v") ?: "0.2.0"
 val releaseCode: Int = releaseVersion.substringBefore('-').split('.')
     .fold(0) { total, part -> total * 100 + (part.toIntOrNull() ?: 0) }
 val signingStore: String? = System.getenv("SIGNING_STORE_FILE")?.takeIf { it.isNotBlank() }
