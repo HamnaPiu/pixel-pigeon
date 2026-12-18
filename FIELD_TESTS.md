@@ -12,12 +12,13 @@ Target: at least **10 people** and **3 phone pairs**, one with a low-end phone.
 ## Phones
 | Phone model | Android | Role | Low-end? |
 |---|---|---|---|
-| | | | |
+| Samsung SM-G996U | 15 | Receiver | No |
+| _not yet recorded_ | | Sender | |
 
 ## Transfers
 | # | Sender | Receiver | Size | Speed (codes/s) | Piece bytes | Light | Distance | Success? | Time (s) | KB/s | If failed, why |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | | | 20 KB | 6 | 500 | | | | | | |
+| 1 | _not yet recorded_ | SM-G996U | 8.7 KB (video) | | 500 | | | Yes, hash verified | 3.2 | 2.72 | |
 
 ## Observations
 - 2026-12-18, casual test: 3.85 MB photo, 6 codes/s, 500-byte pieces, indoors. In progress at 3%: 264 of 8063 pieces caught when the sender was at code 505 of 9071 (roughly 6 in 10 codes read). Estimated 25 min per full pass. Phone models not yet recorded.
@@ -37,4 +38,13 @@ Ask each person: **"Would you use this when you had no internet?"** and **"What 
 
 ## Pasted reports
 ```
+2026-12-18
+Pixel Pigeon 0.1.0
+Receiver: samsung SM-G996U, Android 15
+File: hello.mp4 (8870 bytes, sent 7379 bytes, gzip, none)
+Pieces: 15 of 500 bytes
+Time: 3.2 s
+Throughput: 2.72 KB/s
+Repeated reads: 38
+Result: verified (SHA-256 match)
 ```
