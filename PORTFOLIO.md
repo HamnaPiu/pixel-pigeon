@@ -47,7 +47,7 @@ Honest limits: slow, small files only, Android only, needs a camera.
 | 4, quality education | Sharing notes without spending data | `[field-test result]` |
 
 ## How it reflects the summit's values
-- **Youth leadership:** designed, built and field-tested by a young person for people around them.
+- **Youth leadership:** built by a young person for people around them. `[Add "and field-tested with N people" once true.]`
 - **Inclusivity:** Urdu and English, screen-reader support, older phones, no cost.
 - **Integrity and transparency:** open source, a privacy claim anyone can verify, only measured numbers.
 - **Innovation:** a camera and a screen become a network.
