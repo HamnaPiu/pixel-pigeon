@@ -13,7 +13,9 @@ val signingStore: String? = System.getenv("SIGNING_STORE_FILE")?.takeIf { it.isN
 
 android {
     namespace = "app.pixelpigeon"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "app.pixelpigeon"
