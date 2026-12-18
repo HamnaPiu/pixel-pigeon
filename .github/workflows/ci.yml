@@ -1,31 +1,68 @@
-name: CI
+name: Build APK
 
 on:
   push:
     branches: ["**"]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # to publish the test build below
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - name: Protocol tests
         run: ./gradlew :core:test
-      - name: Build APKs
-        run: ./gradlew :app:assembleDebug :app:assembleRelease
+      - name: Build APK
+        run: ./gradlew :app:assembleRelease
       - name: Camera must be the only permission
         run: bash ci/check-permissions.sh app/build/outputs/apk/release/app-release-unsigned.apk
-      - name: Upload debug APK for phone testing
-        uses: actions/upload-artifact@v4
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          key="$RUNNER_TEMP/sign.jks"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$key"
+          else
+            echo "::notice::No signing secrets, so this APK has a throwaway key. Uninstall the old one before installing it."
+            export STORE_PASSWORD=throwaway KEY_PASSWORD=throwaway KEY_ALIAS=test
+            keytool -genkeypair -keystore "$key" -alias test -storepass throwaway -keypass throwaway \
+              -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Pixel Pigeon test build"
+          fi
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          "$apksigner" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out pixel-pigeon.apk app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Keep the APK with this run
+        uses: actions/upload-artifact@v7
         with:
-          name: pixel-pigeon-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: pixel-pigeon-apk
+          path: pixel-pigeon.apk
+      - name: Publish as a direct download
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete test-build --yes --cleanup-tag || true
+          sha="$(sha256sum pixel-pigeon.apk | cut -d' ' -f1)"
+          printf 'Latest build of `main` (commit %s), for testing.\n\nDownload **pixel-pigeon.apk** below. See INSTALL.md.\n\nSHA-256: `%s`\n' "${GITHUB_SHA::7}" "$sha" > notes.md
+          gh release create test-build pixel-pigeon.apk --target "$GITHUB_SHA" --prerelease \
+            --title "Latest test build" --notes-file notes.md

@@ -40,6 +40,10 @@ git push origin v0.1.0
 
 The **Release** workflow tests, builds, checks permissions, signs, and publishes `pixel-pigeon-v0.1.0.apk` with its SHA-256 on the Releases page.
 
-## Test builds without signing
+## Test builds
 
-Every push runs **CI**. Open the run under the **Actions** tab and download `pixel-pigeon-debug-apk`. A debug build cannot be updated in place by a signed release: uninstall it first.
+Every push to `main` runs **Build APK** and replaces the pre-release called **Latest test build**. Its download link never changes:
+
+`https://github.com/YOUR-USERNAME/pixel-pigeon/releases/download/test-build/pixel-pigeon.apk`
+
+Without the four secrets above, each build has a new throwaway key, so uninstall the old app before installing a newer one. With the secrets, updates install over the top.
