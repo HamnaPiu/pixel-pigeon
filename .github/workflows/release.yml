@@ -44,5 +44,5 @@ jobs:
           apk="pixel-pigeon-${VERSION_NAME}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
           sha="$(sha256sum "$apk" | cut -d' ' -f1)"
-          printf 'Files by pixel post. Share files with no internet.\n\n**Install:** download the APK below on an Android phone (8.0 or newer). See INSTALL.md.\n\nSHA-256: `%s`\n' "$sha" > notes.md
+          printf 'Files by pixel post. Share files with no internet.\n\n**Install:** download the APK below on an Android phone (8.0 or newer). It does not run on iPhone. See INSTALL.md.\n\nSHA-256: `%s`\n' "$sha" > notes.md
           gh release create "$VERSION_NAME" "$apk" --title "Pixel Pigeon $VERSION_NAME" --notes-file notes.md

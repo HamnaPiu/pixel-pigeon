@@ -24,7 +24,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -67,7 +69,6 @@ import com.google.zxing.qrcode.encoder.ByteMatrix
 import com.google.zxing.qrcode.encoder.Encoder
 import kotlinx.coroutines.delay
 import kotlin.math.floor
-import kotlin.math.roundToInt
 
 @Composable
 fun ComposeScreen(vm: SendViewModel, onBack: () -> Unit, onStarted: () -> Unit) {
@@ -154,29 +155,18 @@ fun ComposeScreen(vm: SendViewModel, onBack: () -> Unit, onStarted: () -> Unit) 
 @Composable
 private fun SpeedControls(vm: SendViewModel) {
     Column {
-        val speed = stringResource(R.string.speed, vm.fps)
-        Text(speed, style = MaterialTheme.typography.titleMedium)
-        Slider(
-            value = vm.fps.toFloat(),
-            onValueChange = { vm.updateFps(it.roundToInt()) },
-            valueRange = MIN_FPS.toFloat()..MAX_FPS.toFloat(),
-            modifier = Modifier.semantics { contentDescription = speed },
-        )
-        val density = stringResource(R.string.density, vm.chunkSize)
-        Text(density, style = MaterialTheme.typography.titleMedium)
-        var index by remember(vm.chunkSize) {
-            mutableStateOf(CHUNK_SIZES.indexOf(vm.chunkSize).coerceAtLeast(0).toFloat())
+        Text(stringResource(R.string.pace_title), style = MaterialTheme.typography.titleMedium)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Pace.entries.forEachIndexed { i, pace ->
+                SegmentedButton(
+                    selected = vm.pace == pace,
+                    onClick = { vm.updatePace(pace) },
+                    shape = SegmentedButtonDefaults.itemShape(i, Pace.entries.size),
+                ) { Text(stringResource(pace.label)) }
+            }
         }
-        Slider(
-            value = index,
-            onValueChange = { index = it },
-            onValueChangeFinished = { vm.updateChunkSize(CHUNK_SIZES[index.roundToInt()]) },
-            valueRange = 0f..(CHUNK_SIZES.size - 1).toFloat(),
-            steps = CHUNK_SIZES.size - 2,
-            modifier = Modifier.semantics { contentDescription = density },
-        )
         Text(
-            stringResource(R.string.reliability_hint),
+            stringResource(R.string.pace_hint),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -261,6 +251,12 @@ fun StreamScreen(vm: SendViewModel, onBack: () -> Unit) {
                         stringResource(R.string.frame_counter, vm.position % transfer.loopLength + 1, transfer.loopLength) +
                             "  ·  " + stringResource(R.string.loop_counter, vm.position / transfer.loopLength + 1),
                         style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        stringResource(R.string.stream_help),
+                        style = MaterialTheme.typography.labelMedium,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                     )

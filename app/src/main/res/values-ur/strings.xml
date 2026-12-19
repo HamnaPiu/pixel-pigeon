@@ -25,9 +25,12 @@
     <string name="large_warning">QR کے لیے یہ بڑی فائل ہے۔ دونوں فون سیدھے رکھیں اور ہو سکے تو چارج پر لگائیں۔</string>
     <string name="too_large">یہ فائل 8 MB سے بڑی ہے۔ چھوٹی فائل چنیں۔</string>
     <string name="read_failed">فائل نہیں پڑھی جا سکی۔ دوسری آزمائیں۔</string>
-    <string name="speed">رفتار: %1$d کوڈ فی سیکنڈ</string>
-    <string name="density">ٹکڑے کا سائز: %1$d بائٹ</string>
-    <string name="reliability_hint">آہستہ اور چھوٹا زیادہ بھروسے مند ہے۔</string>
+    <string name="pace_title">بھیجنے کی رفتار</string>
+    <string name="pace_reliable">بھروسے مند</string>
+    <string name="pace_normal">معمول</string>
+    <string name="pace_fast">تیز</string>
+    <string name="pace_hint">دوسرا فون مشکل میں ہو تو «بھروسے مند» چنیں۔ اس پر جانے یا اس سے ہٹنے پر منتقلی نئے سرے سے شروع ہوتی ہے: دوسرے فون پر ری سیٹ دبائیں۔</string>
+    <string name="stream_help">کوڈ بدلتا رہتا ہے، یہ معمول ہے۔ دوسرا فون اس کی طرف رکھیں جب تک «تصدیق شدہ» نہ دکھے۔ روکیں دبانے سے ایک کوڈ ٹھہر جاتا ہے؛ کچھ ضائع نہیں ہوتا۔</string>
     <string name="passphrase_optional">خفیہ لفظ (اختیاری)</string>
     <string name="passphrase_warning">جو بھی سکرین دیکھ سکتا ہے وہ کوڈ ریکارڈ کر سکتا ہے۔ حساس فائل پر خفیہ لفظ لگائیں۔</string>
     <string name="preparing">تیار ہو رہا ہے…</string>
@@ -113,7 +116,7 @@
     <string name="send_original">اصل فائل بھیجیں</string>
     <string name="smaller_note">%1$s سے چھوٹی کی گئی۔ مقام اور کیمرے کی تفصیل ہٹا دی گئی۔</string>
     <string name="shrink_failed">یہ تصویر چھوٹی نہیں ہو سکی۔</string>
-    <string name="stalled">کچھ دیر سے نیا ٹکڑا نہیں آیا۔ رفتار کم کریں، پوری سکرین استعمال کریں اور فون سیدھا رکھیں۔</string>
+    <string name="stalled">کچھ دیر سے نیا ٹکڑا نہیں آیا۔ بھیجنے والے پر پوری سکرین رکھیں اور فون سیدھا پکڑیں، یا وہاں «بھروسے مند» چن کر یہاں ری سیٹ دبائیں۔</string>
     <string name="show">دکھائیں</string>
     <string name="hide">چھپائیں</string>
     <string name="passphrase_short">کم از کم %1$d حروف لکھیں۔</string>

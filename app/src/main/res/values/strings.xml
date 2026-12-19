@@ -26,9 +26,12 @@
     <string name="large_warning">This is a large file for QR codes. Keep both phones steady and plugged in if you can.</string>
     <string name="too_large">That file is over 8 MB. Choose a smaller one.</string>
     <string name="read_failed">Could not read that file. Try another.</string>
-    <string name="speed">Speed: %1$d codes per second</string>
-    <string name="density">Piece size: %1$d bytes</string>
-    <string name="reliability_hint">Slower and smaller is more reliable.</string>
+    <string name="pace_title">Sending speed</string>
+    <string name="pace_reliable">Reliable</string>
+    <string name="pace_normal">Normal</string>
+    <string name="pace_fast">Fast</string>
+    <string name="pace_hint">If the other phone struggles, choose Reliable. Switching to or from Reliable starts again: tap Reset on the other phone.</string>
+    <string name="stream_help">The code keeps changing. That is normal. Keep the other phone pointed at it until it shows Verified. Pause holds one code; nothing is lost.</string>
     <string name="passphrase_optional">Passphrase (optional)</string>
     <string name="passphrase_warning">Anyone who can see this screen can record the codes. Use a passphrase for sensitive files.</string>
     <string name="preparing">Preparing…</string>
@@ -114,7 +117,7 @@
     <string name="send_original">Send the original instead</string>
     <string name="smaller_note">Resized from %1$s. Location and camera details are removed.</string>
     <string name="shrink_failed">Could not make this photo smaller.</string>
-    <string name="stalled">No new pieces for a while. Lower the sender’s speed, use fullscreen and hold steady.</string>
+    <string name="stalled">No new pieces for a while. Use fullscreen on the sender and hold steady, or choose Reliable there and tap Reset here.</string>
     <string name="show">Show</string>
     <string name="hide">Hide</string>
     <string name="passphrase_short">Use at least %1$d characters.</string>

@@ -20,9 +20,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.random.Random
 
-val CHUNK_SIZES = listOf(200, 350, 500, 700, 900)
-const val MIN_FPS = 2
-const val MAX_FPS = 15
+/** How fast codes change and how much each carries. Normal and Fast share a piece size, so switching keeps progress. */
+enum class Pace(val label: Int, val fps: Int, val chunkSize: Int) {
+    RELIABLE(R.string.pace_reliable, 4, 350),
+    NORMAL(R.string.pace_normal, 6, Protocol.DEFAULT_CHUNK_SIZE),
+    FAST(R.string.pace_fast, 10, Protocol.DEFAULT_CHUNK_SIZE),
+}
+
 const val SOFT_LIMIT_BYTES = 300 * 1024
 const val SELF_TEST_PREFIX = "pigeon-selftest-"
 
@@ -49,10 +53,10 @@ class SendViewModel(application: Application) : AndroidViewModel(application) {
     val passphraseTooShort: Boolean
         get() = passphrase.isNotEmpty() && passphrase.length < Protocol.MIN_PASSPHRASE_LENGTH
 
-    var fps by mutableIntStateOf(prefs.getInt("fps", 6))
+    var pace by mutableStateOf(Pace.entries.find { it.name == prefs.getString("pace", null) } ?: Pace.NORMAL)
         private set
-    var chunkSize by mutableIntStateOf(prefs.getInt("chunk", Protocol.DEFAULT_CHUNK_SIZE))
-        private set
+    val fps get() = pace.fps
+    val chunkSize get() = pace.chunkSize
 
     private var job: Job? = null
 
@@ -151,16 +155,12 @@ class SendViewModel(application: Application) : AndroidViewModel(application) {
         paused = false
     }
 
-    fun updateFps(value: Int) {
-        fps = value.coerceIn(MIN_FPS, MAX_FPS)
-        prefs.edit { putInt("fps", fps) }
-    }
-
     /** A new piece size means new pieces, so an ongoing stream starts again under a new session. */
-    fun updateChunkSize(value: Int) {
-        if (value == chunkSize) return
-        chunkSize = value
-        prefs.edit { putInt("chunk", value) }
-        if (transfer != null) start {}
+    fun updatePace(value: Pace) {
+        if (value == pace) return
+        val newPieces = value.chunkSize != pace.chunkSize
+        pace = value
+        prefs.edit { putString("pace", value.name) }
+        if (newPieces && transfer != null) start {}
     }
 }

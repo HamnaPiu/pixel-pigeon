@@ -63,6 +63,6 @@ jobs:
         run: |
           gh release delete test-build --yes --cleanup-tag || true
           sha="$(sha256sum pixel-pigeon.apk | cut -d' ' -f1)"
-          printf 'Latest build of `main` (commit %s), for testing.\n\nDownload **pixel-pigeon.apk** below. See INSTALL.md.\n\nSHA-256: `%s`\n' "${GITHUB_SHA::7}" "$sha" > notes.md
+          printf 'Latest build of `main` (commit %s), for testing.\n\n**Android only (8.0 or newer), not for iPhone.** Download **pixel-pigeon.apk** below. See INSTALL.md.\n\nSHA-256: `%s`\n' "${GITHUB_SHA::7}" "$sha" > notes.md
           gh release create test-build pixel-pigeon.apk --target "$GITHUB_SHA" --prerelease \
             --title "Latest test build" --notes-file notes.md
