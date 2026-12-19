@@ -41,7 +41,12 @@ Ask each person: **"Would you use this when you had no internet?"** and **"What 
 
 | Person (initials) | Would use it? | What confused them | Quote permission? |
 |---|---|---|---|
-| | | | |
+| RS | "Yes definitely i would" | "The changing sliders" | Yes |
+| SHH | "would definitely use this with no internet available." | "The QR code rapidly growing and loading up to a particular point and why was there a pause button? What does that button do?" | Yes |
+| SN | Yes | Nothing | Yes |
+| AK-1 | Yes | Nothing; said it is very simple to use | Yes |
+| AS | "Yes, I would use it" | "The only thing rhat confused me in the beginning was the piece size option, but I got to understand it later." | Yes |
+| AK-2 | "Yes, I'd use it without internet. It's efficient for sharing important notes without the internet." | "Nothing was confusing, the instructions were provided." | Yes |
 
 ## Community session
 - Date and place:
