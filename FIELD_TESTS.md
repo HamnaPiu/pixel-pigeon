@@ -47,8 +47,7 @@ Ask each person: **"Would you use this when you had no internet?"** and **"What 
 | AK-1 | Yes | Nothing; said it is very simple to use | Yes |
 | AA | "Yes, I would use it" | "The only thing rhat confused me in the beginning was the piece size option, but I got to understand it later." | Yes |
 | AK-2 | "Yes, I'd use it without internet. It's efficient for sharing important notes without the internet." | "Nothing was confusing, the instructions were provided." | Yes |
-| HA | "I'll most prolly use it bcz of insane internet issues in my uni." | "I got confused on downloading the apk on iphone." | |
-| MZ | "definitely yes" | "the barcode part confused me for a sec (but i figured out how it works)". Also said "it was actually fun to use" | |
+| MZ | "definitely yes" | "the barcode part confused me for a sec (but i figured out how it works)". Also said "it was actually fun to use" | Yes |
 | OA | "Yes since it's helpful with small files over no network." | "Nothing, it was really easy to figure out" | Yes |
 | AR | "Yes, it's good for small files" | "No it had an easy interface" | Yes |
 
